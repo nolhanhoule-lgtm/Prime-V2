@@ -6,8 +6,6 @@ let me=null, D={}, metric='xp', amis=false, timerSync, ready=false;
 const run=async q=>{const {data,error}=await q;if(error){alert(error.message);throw error}return data};
 const LIB={Pectoraux:['Développé couché','Développé incliné','Pompes','Écartés'],Dos:['Tractions','Tirage vertical','Rowing barre','Soulevé de terre'],Épaules:['Développé militaire','Élévations latérales','Oiseau'],Biceps:['Curl biceps','Curl marteau'],Triceps:['Extensions triceps','Dips'],'Avant-bras':['Flexions des poignets'],Abdominaux:['Crunch','Relevés de jambes','Gainage'],Quadriceps:['Squat','Presse à cuisses','Fentes'],'Ischio-jambiers':['Leg curl','Soulevé de terre roumain'],Fessiers:['Hip thrust','Pont fessier'],Mollets:['Mollets debout','Mollets assis']};
 
-const baseRender=render;
-render=function(){baseRender();if(!S.live)$('nav').insertAdjacentHTML('beforeend',b('Social'+(D.recu?.length?' ('+D.recu.length+')':''),'openSocial()',tab==='social'?'on':''))};
 
 const baseSeances=views.seances;
 views.seances=()=>baseSeances()+(edit===null?`<h2>Bibliothèque d’exercices</h2><input placeholder="Chercher un exercice ou un muscle" oninput="document.querySelectorAll('.lib').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(this.value.toLowerCase()))"><select id="cible">${S.seances.map((s,i)=>`<option value="${i}">Ajouter à : ${esc(s.nom)}</option>`).join('')}</select>`+Object.entries(LIB).flatMap(([m,l])=>l.map(n=>`<div class="c row lib"><span>${n}<div class="mu">${m}</div></span>${b('Ajouter',`addEx('${n}',this)`)}</div>`)).join(''):'');

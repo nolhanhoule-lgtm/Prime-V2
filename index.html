@@ -136,7 +136,6 @@ function go(t){tab=t;edit=null;render()}
 function render(){
  document.documentElement.style.setProperty('--ac',S.accent);
  $('nav').style.display=S.live?'none':'flex';
- $('nav').innerHTML=[['home','Accueil'],['seances','Séances'],['plan','Planning'],['hist','Historique'],['shop','Boutique']].map(([k,l])=>b(l,`go('${k}')`,k===tab?'on':'')).join('');
  $('app').innerHTML=S.live?focus():views[tab]();
  tick();
 }
@@ -200,35 +199,13 @@ setInterval(tick,500);
 render();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="social.js?v=2"></script>
+<script src="social.js?v=3"></script>
 <script>
 (()=>{
-const I={Accueil:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',Séances:'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',Planning:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',Historique:'M4 20V11M10 20V4M16 20v-7M22 20H2',Boutique:'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2',Compte:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0'};
 const online=()=>{try{db;return true}catch(e){return false}};
 const connected=()=>{try{return !!me}catch(e){return false}};
 window.compte=()=>{if(online())return openSocial();tab='social';render()};
 if(!online())views.social=()=>'<h1>Compte</h1><div class="c">La connexion n’est pas disponible : le fichier social.js ne se charge pas. Vérifie son nom et les guillemets autour de tes deux valeurs.</div>';
-const before=render;
-render=function(){
- before();
- const nav=document.getElementById('nav');
- let account=[...nav.children].find(x=>x.textContent.startsWith('Social'));
- if(!account){nav.insertAdjacentHTML('beforeend','<button></button>');account=nav.lastChild}
- const n=account.textContent.match(/\(\d+\)/);
- account.textContent='Compte'+(n?' '+n[0]:'');
- account.className=tab==='social'?'on':'';
- account.setAttribute('onclick','compte()');
- [...nav.children].forEach(x=>{const k=x.textContent.split(' ')[0];x.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+I[k]+'"/></svg>')});
-};
-views.home=()=>{
- const week=S.hist.filter(h=>h.date>=monday()).length,goal=Object.values(S.plan).filter(Boolean).length||3;
- const i=S.seances.findIndex(s=>s.id===S.plan[(new Date().getDay()+6)%7]),s=S.seances[i];
- return '<div class="mu">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</div><h1>PRYSM</h1>'
- +(connected()?'':card('<b>Sauvegarde ta progression</b><p class="mu">Connecte-toi pour la retrouver sur tous tes appareils.</p>'+b('Se connecter ou créer un compte','compte()','p')))
- +card('<div class="center"><div class="ring" style="--v:'+Math.min(100,week/goal*100)+'"><span>'+week+'/'+goal+'</span></div><b>Séances cette semaine</b></div>')
- +card('<b>'+(s?'Aujourd’hui : '+esc(s.nom):'Aucune séance prévue aujourd’hui')+'</b><p>'+(s?b('Commencer la séance','start('+i+')','p'):b('Choisir une séance',"go('seances')",'p'))+'</p>')
- +card('<div class="row"><div><div class="mu">Niveau</div><h2 style="margin:0">'+(Math.floor(S.xp/500)+1)+'</h2></div><div><div class="mu">Coins</div><h2 style="margin:0">'+S.coins+'</h2></div></div><progress max="500" value="'+(S.xp%500)+'"></progress>');
-};
 render();
 })();
 </script>
@@ -306,9 +283,7 @@ const oldRender=render;
 render=function(){
  oldRender();
  document.getElementById('fab').hidden=!!S.live;if(S.live)document.getElementById('chrono').hidden=true;
- if(!S.live){const nav=document.getElementById('nav'),t=document.createElement('button');
-  t.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/></svg>Courbes';t.className=tab==='prog'?'on':'';t.onclick=()=>go('prog');nav.insertBefore(t,nav.lastElementChild)}
- else if(!S.live.warm){prog();const e=S.live.ex[S.live.i],prev=S.last[e.n];if(!prev)return;
+ if(S.live&&!S.live.warm){prog();const e=S.live.ex[S.live.i],prev=S.last[e.n];if(!prev)return;
   const done=S.live.sets.filter(x=>x.ex===e.n),k=done.length,[w,r]=prev[k]||prev.at(-1),jour=done.at(-1),input=document.getElementById('w');
   input.value=jour?jour.w:w;document.getElementById('r').value=jour?jour.r:r;
   input.closest('.c').insertAdjacentHTML('afterbegin','<p>Dernière fois : <b>'+w+' kg × '+r+'</b>. Essaie '+(r+1)+' répétitions, ou un peu plus lourd si c’était facile.</p>')}
@@ -328,7 +303,6 @@ views.seances=()=>{const h=editView();if(edit===null)return h;const x=S.seances[
 
 saveSeance=(old=>function(){const txt=$('warm').value.trim(),i=edit;old();
  if(edit===null){(S.seances[i]||S.seances.at(-1)).warm=txt;save()}})(saveSeance);
-addRow=(old=>function(){old()})(addRow);
 
 start=(old=>function(i){old(i);S.live.warmup=S.seances[i].warm;save();render()})(start);
 
@@ -379,9 +353,7 @@ async function spread(){const {data,error}=await db.from('profiles').select('xp'
 
 render=(old=>function(){old();if(S.live)return;
  const r=rank(S.xp),first=!S.ranks;S.ranks||={};
- if(!S.ranks[r.nom]){S.ranks[r.nom]=Date.now();save();if(!first){document.body.insertAdjacentHTML('beforeend','<div id="up" role="alert" style="color:'+esc(r.couleur)+'"><b>'+esc(r.ico)+'</b><h1>Nouveau rang : '+esc(r.nom)+'</h1><button onclick="this.parentNode.remove()">Continuer</button></div>')}}
- const nav=$('nav');[...nav.children].find(x=>x.textContent==='Boutique')?.remove();
- const t=document.createElement('button');t.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Rank';t.className=tab==='rank'?'on':'';t.onclick=()=>go('rank');nav.insertBefore(t,nav.children[1])})(render);
+ if(!S.ranks[r.nom]){S.ranks[r.nom]=Date.now();save();if(!first){document.body.insertAdjacentHTML('beforeend','<div id="up" role="alert" style="color:'+esc(r.couleur)+'"><b>'+esc(r.ico)+'</b><h1>Nouveau rang : '+esc(r.nom)+'</h1><button onclick="this.parentNode.remove()">Continuer</button></div>')}}})(render);
 render();loadRanks();
 </script>
 <script>
