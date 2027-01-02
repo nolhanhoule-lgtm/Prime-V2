@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<link rel="manifest" href="manifest.webmanifest">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -344,18 +345,6 @@ focus=(old=>function(){const L=S.live,k=L.sets.length;
 render();
 </script>
 <script>
-views.idees=()=>'<h1>Idées</h1><p class="mu">Une recommandation pour améliorer PRYSM ? Envoie-la.</p><input id="who" placeholder="Ton pseudo (facultatif)" maxlength="40"><textarea id="idea" rows="6" maxlength="1500" placeholder="Ta recommandation"></textarea><p>'+b('Envoyer','sendIdea(this)','p')+'</p><div class="mu" id="sent" role="status"></div>';
-async function sendIdea(btn){const message=$('idea').value.trim(),out=$('sent');if(!message){out.textContent='Écris d’abord ta recommandation.';return}
- btn.disabled=true;out.textContent='Envoi…';
- try{const r=await fetch('https://formsubmit.co/ajax/nolhanhoule@icloud.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'PRYSM : nouvelle recommandation',pseudo:$('who').value||'Anonyme',message})});
-  const d=await r.json();if(!r.ok||String(d.success)!=='true')throw 0;$('idea').value='';out.textContent='Merci, ta recommandation est envoyée.'}
- catch(e){out.textContent='L’envoi a échoué. Ton texte est conservé, réessaie plus tard.'}
- btn.disabled=false}
-render=(old=>function(){old();if(S.live)return;const nav=$('nav'),t=document.createElement('button');
- t.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Idées';t.className=tab==='idees'?'on':'';t.onclick=()=>go('idees');nav.insertBefore(t,nav.lastElementChild)})(render);
-render();
-</script>
-<script>
 let RANKS=[['Iron','#8a8d91',0,'▪'],['Bronze','#b9763a',500,'▲'],['Silver','#c7ccd4',1500,'◆'],['Gold','#e5b93c',3000,'★'],['Platinum','#8ecbff',5000,'✦'],['Diamond','#22e0e6',8000,'❖'],['Elite','#a66bff',12000,'⬢'],['Master','#ff453a',17000,'✪'],['Grandmaster','#a3121d',23000,'♛'],['Legend','#ffd84d',30000,'☀']].map(([nom,couleur,seuil,ico])=>({nom,couleur,seuil,ico,actif:true}));
 const MUS={pec:['Pectoraux',/développé (couché|incliné)|pompes|écarté|dips/i],abd:['Abdominaux',/crunch|gainage|relevés? de jambes|abdo/i],ep:['Épaules',/militaire|latérales|oiseau|épaule/i],bi:['Biceps',/^(?!leg).*(curl|marteau)/i],tri:['Triceps',/triceps|dips/i],av:['Avant-bras',/poignet|avant-bras/i],tra:['Trapèzes',/rowing|shrug|trap/i],dor:['Grand dorsal',/traction|tirage|rowing/i],lom:['Lombaires',/soulevé|lombaire/i],qua:['Quadriceps',/squat|presse à cuisses|fentes|leg extension/i],isc:['Ischio-jambiers',/leg curl|roumain|ischio/i],mol:['Mollets',/mollet/i],fes:['Fessiers',/hip thrust|fessier|squat|fentes/i]};
 const EP='M70 71C56 72 48 82 50 100C60 96 66 88 74 76Z',AV='M43 143C35 160 30 182 29 202L39 204C46 186 54 166 56 146C52 140 46 140 43 143Z';
@@ -431,6 +420,10 @@ render();
 <script src="corps.js?v=2"></script>
 <script src="prysm.js?v=2"></script>
 <script src="fix.js?v=2"></script>
-<script src="nav.js?v=1"></script>
+<script src="cardio.js"></script>
+<script src="nutrition.js"></script>
+<script src="shop.js"></script>
+<script src="nav.js?v=3"></script>
+<script>navigator.serviceWorker?.register("sw.js")</script>
 </body>
 </html>

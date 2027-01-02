@@ -8,12 +8,14 @@
   const ONGLETS = [
     ['Accueil', [['home', 'Accueil']]],
     ['Séances', [['seances', 'Séances'], ['plan', 'Planning']]],
+    ['Nutrition', [['nutri', 'Nutrition']]],
     ['Progrès', [['prog', 'Courbes'], ['hist', 'Historique'], ['rank', 'Rang']]],
-    ['Compte', [['social', 'Profil'], ['shop', 'Boutique'], ['idees', 'Idées']]],
+    ['Compte', [['social', 'Profil'], ['shop', 'Boutique']]],
   ];
   const ICONES = [
     'M3 11l9-8 9 8v10h-6v-6H9v6H3z',
     'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',
+    'M6 3v8a3 3 0 006 0V3M9 3v18M18 3c-3 2-3 9 0 10v8',
     'M3 17l6-6 4 4 8-9',
     'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0',
   ];
